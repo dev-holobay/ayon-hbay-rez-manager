@@ -160,10 +160,24 @@ class RezManagerAddon(AYONAddon, ITrayAddon):
             f"using Rez {installer.rez_path_folder}, adding to PATH."
         )
         # manage rez config
-        rez_config_path = manage_rez_config_from_settings(self.rez_settings.get("rez_config_options", {}))
+        rez_config_options = self.rez_settings.get("rez_config_options", {})
+        rez_config_path = manage_rez_config_from_settings(rez_config_options)
         if rez_config_path:
             self.log.info(f"Rez Config: {rez_config_path}")
             os.environ["REZ_CONFIG_FILE"] = rez_config_path
+
+        # extend the running tray with python paths of requested packages
+        tray_rez_request = rez_config_options.get("config_tray_rez_request", [])
+        if tray_rez_request:
+            # only sys.path / dll dirs are touched, os.environ stays clean so
+            # app launches from the tray are not polluted
+            from .rez_tray_env import extend_current_process_with_rez_request
+            try:
+                extend_current_process_with_rez_request(tray_rez_request,
+                                                        log=self.log)
+            except Exception:
+                self.log.error("Failed to extend tray environment with rez "
+                               f"request {tray_rez_request}", exc_info=True)
 
     def get_launch_hook_paths(self, app):
         return [

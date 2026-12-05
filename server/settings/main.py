@@ -71,6 +71,17 @@ class RezConfigOptions(BaseSettingsModel):
         title="Path pointing to file will be set to REZ_CONFIG_FILE",
         description="This can expand variables like %localappdata%.",
     )
+    config_tray_rez_request: list[str] = SettingsField(
+        default_factory=list,
+        title="Tray Rez Request",
+        description=(
+            "Rez packages resolved when the tray starts. The PYTHONPATH of the "
+            "resolved environment is appended to sys.path of the running "
+            "tray only (environment variables stay untouched, so app "
+            "launches are not affected), e.g. to make python packages "
+            "available to loaders in the product browser."
+        ),
+    )
 
 
 class RezStandaloneAppConfig(BaseSettingsModel):
@@ -122,7 +133,8 @@ DEFAULT_VALUES: dict[str, Any] = {
         "additional_dependencies_pip": '["PySide6==6.10.1", "Qt.py==1.4.8"]',
     },
     "rez_config_options": {
-        "rez_packages_path": {"windows": "P:/pipe/rez/p-ext;P:/pipe/rez/p-int"}
+        "rez_packages_path": {"windows": "P:/pipe/rez/p-ext;P:/pipe/rez/p-int"},
+        "config_tray_rez_request": [],
     },
     "rez_standalone_apps": [
         {
